@@ -1,0 +1,101 @@
+---
+initialize_book_project:
+  description: Perform pre-production setup for {book_title} by reviewing chapter
+    number {current_chapter}, POV character {pov_character}, and extracting plot summary
+    for this chapter from the outline at {chapter_outline_path}. First, read and follow
+    the Orchestrator role spec at {orchestrator_spec_path}. Load and analyze the series
+    bible at {series_bible_path} and the POV character voice call sheet at {pov_call_sheet_path}.
+    Read ship vibes reference at {idea_path} and honor {ship_vibes}. If {previous_chapter_prose_path}
+    is provided, load it for continuity; otherwise treat this as a first-chapter start.
+    Produce a compact context package for the Scene Brief Creator and Prose Writer.
+  expected_output: 'A comprehensive production setup report containing:\n- Chapter
+    identification: {current_chapter} of {total_chapters}\n- POV character analysis:
+    {pov_character} voice and background\n- Plot summary extraction from scene outline\n-
+    Series bible key elements processed\n- Character voice call sheet loaded and analyzed\n-
+    Previous chapter context retrieved (if applicable)\n- Production workflow initialized\n-
+    Quality control checklist prepared\n- A context package ready for the Scene Brief Creator'
+  agent: orchestrator
+generate_comprehensive_scene_brief:
+  description: 'Create a complete, production-ready scene brief for chapter {current_chapter}
+    of {book_title} with POV character {pov_character}. First, read and follow the
+    Scene Brief Creator role spec at {scene_brief_spec_path}. Use the context package
+    from initialization plus the outline at {chapter_outline_path}, series bible at
+    {series_bible_path}, POV voice call sheet at {pov_call_sheet_path}, and ship vibes
+    reference at {idea_path}. Honor {ship_vibes}. Output MUST follow the required
+    markdown structure from the spec, including the Core Identifiers YAML block,
+    Plot & Structure (with 3 Opening Hook first-line options), and Action Beats (25 minimum)
+    as numbered beats of pure action/occurrence (no dialogue). Before finalizing, run
+    the validate_scene_brief tool against your draft and revise until it passes.'
+  expected_output: 'A comprehensive scene brief document containing:\n- Complete Core
+    Identifiers with scene title and trope type\n- Plot Summary, Scene Goal, Outcome,
+    and Question\n- Ticking Clock/Deadline creating urgency\n- 3 opening hook first-line
+    options\n- Minimum 25 numbered action beats including plot, filler, fan service
+    moments\n- 5-8 emotional beat progression mapped separately\n- Full character
+    details: outfits, physical/emotional states, goals, obstacles\n- Complete sensory
+    environment (all 5 senses minimum)\n- Daily life grounding: meal/food element
+    and mundane activities\n- Conflict escalation and stakes definition\n- World-building
+    integration and magic system elements\n- Symbolism, theme, and foreshadowing elements\n-
+    Specific continuity callbacks and future scene setup\n- Quality control verification
+    completed'
+  agent: scene_brief_creator
+  context:
+  - initialize_book_project
+
+review_scene_brief_quality:
+  description: Review the generated scene brief for chapter {current_chapter} and decide
+    whether it is approved for prose generation. First, read and follow the Orchestrator
+    role spec at {orchestrator_spec_path}. Run validate_scene_brief on the scene brief.
+    If validation fails, return a clear revision request listing missing/invalid items
+    and DO NOT approve. If validation passes, explicitly approve the brief and summarize
+    any continuity risks to watch in prose.
+  expected_output: 'A scene brief review report that includes:\n- Validation result (pass/fail)\n- Missing/invalid items (if any)\n- Approval status (approved/revise)\n- Continuity notes for the prose writer'
+  agent: orchestrator
+  context:
+  - generate_comprehensive_scene_brief
+write_chapter_prose:
+  description: Transform the scene brief into extended, publication-ready prose for
+    chapter {current_chapter} of {book_title}. First, read and follow the Prose Writer
+    role spec at {prose_writer_spec_path}. Write in first-person present tense, deep
+    POV for {pov_character}, targeting 1500-2500+ words. Use the scene brief exactly
+    (do not change the planned beats) and the POV character voice call sheet at {pov_call_sheet_path}.
+    If {previous_chapter_prose_path} is provided, read it and ensure the opening references
+    prior-scene impact and continuity. Honor {ship_vibes} throughout.
+  expected_output: A complete chapter in polished prose format containing:\n- Scene
+    opening that immediately grounds reader with time, place, POV character state\n-
+    Previous scene impact referenced within first 1-2 paragraphs\n- Scene goal established
+    early and pursued throughout\n- 1500-2500+ words of first-person present tense
+    deep POV prose\n- Authentic character voice matching provided call sheet specifications\n-
+    Internal monologue revealing evolving feelings and thoughts\n- Physical reactions
+    shown before thought processes\n- Dialogue with clear subtext and character-specific
+    speech patterns\n- Escalating emotional intensity following scene brief beats\n-
+    Balanced pacing with action, dialogue, and introspection\n- Vivid sensory details
+    engaging multiple senses\n- Scene closing with maximum impact and urgency for
+    continuation\n- Ship dynamics authentically captured and advanced\n- Publication-ready
+    formatting and quality
+  agent: prose_writer
+  context:
+  - generate_comprehensive_scene_brief
+  - review_scene_brief_quality
+finalize_and_store_chapter:
+  description: 'Complete post-production tasks for chapter {current_chapter} by performing
+    final quality control and storing outputs to disk. First, read and follow the
+    Orchestrator role spec at {orchestrator_spec_path}. Validate the scene brief using
+    validate_scene_brief. Verify prose maintains first-person present tense throughout,
+    POV character voice matches {pov_call_sheet_path}, the scene brief requirements are met,
+    and continuity is preserved with {previous_chapter_prose_path} (if any). Then write
+    the following files into {production_context_dir} using write_text_file (create the
+    directory if needed): scene_brief.md, prose.md, metadata.yaml, and production_log.md. If
+    files already exist from a previous run, call write_text_file with overwrite=true.'
+  expected_output: Complete chapter production package containing:\n- Final quality
+    control verification report\n- Completed chapter {current_chapter} prose saved
+    to disk in {production_context_dir}/prose.md\n- Scene brief archived at {production_context_dir}/scene_brief.md\n- Updated
+    character knowledge and relationship tracking\n- Plot progression and story arc
+    advancement logged\n- Production log entry completed with timestamps and revision
+    count\n- Database index updated for efficient future chapter access\n- Handoff
+    package prepared for next chapter if applicable\n- Any flagged issues or recommendations
+    for future chapters\n- Confirmation of publication-ready status
+  agent: orchestrator
+  context:
+  - generate_comprehensive_scene_brief
+  - review_scene_brief_quality
+  - write_chapter_prose
